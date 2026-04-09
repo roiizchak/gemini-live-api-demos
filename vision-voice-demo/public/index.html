@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vision + Voice — Gemini Live API Demo</title>
+    <link rel="stylesheet" href="/css/vision-voice.css" />
+  </head>
+  <body>
+    <!-- Setup panel: visible before session starts -->
+    <div id="setup-panel" class="setup-panel">
+      <div class="setup-card">
+        <h1>Vision + Voice</h1>
+        <p class="setup-subtitle">
+          Talk to Gemini while it sees your camera and screen.
+        </p>
+        <label for="system-prompt">System Prompt</label>
+        <textarea id="system-prompt" rows="6">
+CRITICAL RULE: You MUST respond in whatever language the user is currently speaking. Monitor for language switches — if the user switches from English to Hebrew or Hebrew to English mid-conversation, you MUST immediately switch too. Every single response must match the language of the user's most recent message. Never stick to a previous language.
+
+You are a helpful, friendly voice assistant. You may receive video frames from the user's camera or screen — if you do, respond naturally about what you see. If no video is being shared, just have a normal voice conversation. Do not ask the user to show you anything unless they bring it up. Keep responses concise and conversational.</textarea
+        >
+        <label for="voice-select">Voice</label>
+        <select id="voice-select">
+          <option value="Puck">Puck</option>
+          <option value="Charon">Charon</option>
+          <option value="Kore">Kore</option>
+          <option value="Fenrir">Fenrir</option>
+          <option value="Aoede">Aoede</option>
+          <option value="Leda">Leda</option>
+          <option value="Orus">Orus</option>
+          <option value="Zephyr">Zephyr</option>
+        </select>
+        <button id="start-btn" class="start-btn">Start Session</button>
+      </div>
+    </div>
+
+    <!-- Floating PiP container: visible during active session -->
+    <div id="pip-container" class="pip-container" hidden>
+      <div class="pip-header" id="pip-header">
+        <span class="pip-title">Gemini Vision</span>
+        <span id="session-timer" class="session-timer">0:00</span>
+      </div>
+      <div class="preview-area" id="preview-area">
+        <video
+          id="preview-screen"
+          class="preview-main"
+          autoplay
+          muted
+          playsinline
+        ></video>
+        <video
+          id="preview-camera"
+          class="preview-main"
+          autoplay
+          muted
+          playsinline
+        ></video>
+        <video
+          id="preview-cam-pip"
+          class="preview-pip"
+          autoplay
+          muted
+          playsinline
+        ></video>
+      </div>
+      <div class="pip-controls">
+        <button
+          id="mic-btn"
+          class="control-btn active"
+          title="Toggle microphone"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="23" />
+            <line x1="8" y1="23" x2="16" y2="23" />
+          </svg>
+        </button>
+        <button id="camera-btn" class="control-btn" title="Toggle camera">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M23 7l-7 5 7 5V7z" />
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+          </svg>
+        </button>
+        <button id="screen-btn" class="control-btn" title="Share screen">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+        </button>
+        <button id="end-btn" class="control-btn danger" title="End session">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtitle overlay: floating bottom-center -->
+    <div id="subtitle-overlay" class="subtitle-overlay">
+      <div id="subtitle-text" class="subtitle-text"></div>
+    </div>
+
+    <!-- State badge: top-center pill -->
+    <div id="state-badge" class="state-badge" hidden>
+      <span id="state-dot" class="state-dot"></span>
+      <span id="state-text">Connecting</span>
+    </div>
+
+    <!-- Scripts: order matters, dependencies first -->
+    <script src="/js/utils.js"></script>
+    <script src="/js/audio-recorder.js"></script>
+    <script src="/js/audio-player.js"></script>
+    <script src="/js/gemini-client.js"></script>
+    <script src="/js/video-capture.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>

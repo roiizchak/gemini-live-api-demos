@@ -1,0 +1,32 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Internal workspace files (not useful to external users)
+context/
+plans/
+outputs/
+scripts/
+docs/
+
+# Tool-specific
+.superpowers/
+
+# Personal files
+shell-aliases.md
+*.pdf
+
+# Debug logs
+pre-log.json
+post-log.json
+
+# OS
+.DS_Store
+Thumbs.db

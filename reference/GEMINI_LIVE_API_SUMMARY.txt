@@ -1,0 +1,261 @@
+================================================================================
+GEMINI LIVE API - COMPLETE REFERENCE DOCUMENT SUMMARY
+================================================================================
+Created: March 28, 2026
+Source URL: https://ai.google.dev/gemini-api/docs/live-api/capabilities
+================================================================================
+
+DOCUMENT LOCATIONS
+------------------
+Primary Reference:
+  /mnt/c/Claude/aria assiatant/reference/GEMINI_LIVE_API_COMPLETE_REFERENCE.md
+
+Related Documents:
+  - GEMINI_LIVE_API_CAPABILITIES_REFERENCE.md (84 KB - Full web scrape)
+  - GEMINI_LIVE_API_SESSION_MANAGEMENT.md (12 KB - Session details)
+  - gemini-live-api-session-management.md (15 KB - Session guide)
+
+================================================================================
+QUICK REFERENCE - KEY CAPABILITIES
+================================================================================
+
+1. NATIVE AUDIO PROCESSING
+   - Input: Raw 16-bit PCM at 16kHz, little-endian
+   - Output: Raw 16-bit PCM at 24kHz, little-endian
+   - Natural, realistic-sounding speech across multiple languages
+
+2. MULTILINGUAL SUPPORT
+   - 24 supported languages
+   - Seamless language switching
+   - Emotional tone adaptation
+
+3. VOICE ACTIVITY DETECTION (VAD/BARGE-IN)
+   - Users can interrupt model at any time
+   - Immediate interruption recognition
+   - Natural conversation flow
+
+4. AUDIO TRANSCRIPTIONS
+   - Real-time user speech transcription
+   - Model response transcription
+   - Full conversation transcripts available
+
+5. AFFECTIVE DIALOG
+   - Expression recognition from user input
+   - Response tone/style adaptation to match user emotion
+   - Emotional intelligence and empathy
+
+6. TOOL USE & INTEGRATION
+   - Function calling support
+   - Google Search integration
+   - Dynamic tool orchestration
+
+7. PROACTIVE AUDIO (Preview)
+   - Developer control over response timing
+   - Context-defined response triggers
+   - Active conversation steering
+
+8. VIDEO SUPPORT
+   - JPEG/PNG format
+   - 1 FPS frame rate
+   - Full multimodal capabilities (audio + video + text)
+
+9. TEXT INPUT
+   - Optional parallel text input with audio
+   - Supplementary context and commands
+
+10. SESSION MANAGEMENT
+    - WebSocket protocol (WSS)
+    - Audio-only: 15 minute limit
+    - Audio+Video: 2 minute limit
+
+================================================================================
+TECHNICAL SPECIFICATIONS TABLE
+================================================================================
+
+PROTOCOL:              Stateful WebSocket (WSS)
+INPUT AUDIO:           Raw 16-bit PCM, 16kHz, little-endian
+OUTPUT AUDIO:          Raw 16-bit PCM, 24kHz, little-endian
+VIDEO INPUT:           JPEG or PNG, 1 FPS
+TEXT INPUT:            String format
+MAX SESSION (Audio):   15 minutes
+MAX SESSION (A/V):     2 minutes
+LANGUAGES:             24 supported
+AUTHENTICATION:        API key or service account required
+
+================================================================================
+SUPPORTED MODELS
+================================================================================
+
+1. gemini-live-2.5-flash-native-audio (GENERALLY AVAILABLE)
+   - Use Case: Low-latency voice agents
+   - Features: All features including affective dialog, proactive audio, tool use
+   - Status: Production-ready
+   - Recommended: YES
+
+2. gemini-live-2.5-flash-preview-native-audio-09-2025 (PUBLIC PREVIEW)
+   - Use Case: Cost-efficient real-time voice agents
+   - Features: All features including affective dialog, proactive audio, tool use
+   - Status: Preview release
+   - Recommended: For cost-sensitive scenarios
+
+================================================================================
+GETTING STARTED OPTIONS
+================================================================================
+
+OPTION 1: Gen AI SDK (RECOMMENDED)
+- Best for: Python backend development
+- Ease: Easiest, most abstracted
+- Advantage: Production-ready, simplified API
+- Link: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/live-api/get-started-sdk
+
+OPTION 2: WebSocket Protocol
+- Best for: Custom implementations, fine-grained control
+- Ease: Moderate, requires protocol knowledge
+- Advantage: Maximum control, lower-level access
+- Link: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/live-api/get-started-websocket
+
+OPTION 3: Agent Development Kit (ADK)
+- Best for: Building complete conversational agents
+- Ease: Moderate, framework-based
+- Advantage: Pre-built patterns, agent utilities
+- Link: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/live-api/get-started-adk
+
+PARTNER INTEGRATIONS (WebRTC)
+- Daily: https://www.daily.co/products/gemini/multimodal-live-api/
+- LiveKit: https://docs.livekit.io/agents/integrations/google/#multimodal-live-api
+- Twilio: https://www.twilio.com/docs
+- Voximplant: https://voximplant.com/products/gemini-client
+
+================================================================================
+USE CASES BY INDUSTRY
+================================================================================
+
+E-COMMERCE & RETAIL
+- Shopping assistants with personalized recommendations
+- Support agents for real-time customer issue resolution
+- Voice-enabled shopping experiences
+
+GAMING
+- Interactive NPCs with natural conversations
+- Real-time in-game assistance and tutorials
+- Live content translation during gameplay
+
+NEXT-GEN INTERFACES
+- Robotics voice and video communication
+- Smart glasses with augmented reality interactions
+- In-car voice assistants
+
+HEALTHCARE
+- Health companions for patient support
+- Remote consultation assistance
+- Wellness education and guidance
+
+FINANCIAL SERVICES
+- AI advisors for wealth management
+- Investment guidance and recommendations
+- Interactive financial planning
+
+EDUCATION
+- AI mentors with personalized tutoring
+- Study companion assistance
+- Real-time learning feedback
+
+================================================================================
+API PARAMETERS
+================================================================================
+
+AUDIO INPUT PARAMETERS
+- Type: Blob (PCM format)
+- Sample Rate: 16 kHz (required)
+- Bit Depth: 16-bit (required)
+- Byte Order: Little-endian (required)
+- Transcription Flag: Boolean (optional)
+
+VIDEO INPUT PARAMETERS
+- Type: Blob (JPEG/PNG)
+- Frame Rate: 1 FPS
+- Resolution: Auto-optimized
+- Purpose: Multimodal context
+
+TEXT INPUT PARAMETERS
+- Type: String
+- Required: No (optional)
+- Use: Commands, context, supplements
+
+CONFIGURATION PARAMETERS
+- output_audio_transcription: Boolean
+- input_audio_transcription: Boolean
+- speechConfig: Object
+- affectiveDialogConfig: Object
+- toolConfig: Object
+
+================================================================================
+CRITICAL TECHNICAL NOTES
+================================================================================
+
+AUDIO FORMAT REQUIREMENTS
+- Use raw PCM format (NOT compressed like MP3/AAC)
+- Input sample rate: 16 kHz (exact)
+- Output sample rate: 24 kHz (exact)
+- Byte order: Little-endian (CRITICAL)
+- Bit depth: 16-bit (CRITICAL)
+
+SESSION LIFECYCLE
+- Strict time limits apply
+- Audio-only: Plan for max 15 minutes
+- Audio+Video: Plan for max 2 minutes
+- Implement proper session renewal/reconnection
+
+PERFORMANCE CONSIDERATIONS
+- WebSocket provides low-latency connection
+- Stateful connection maintains conversation context
+- Continuous audio streaming for real-time response
+- Efficient encoding/decoding required for responsiveness
+
+INTEGRATION BEST PRACTICES
+1. Use Gen AI SDK for standard implementations
+2. Consider partner platforms for WebRTC needs
+3. Implement robust error handling for stream interruptions
+4. Monitor session duration to prevent timeouts
+5. Test audio quality in target deployment environment
+
+================================================================================
+OFFICIAL DOCUMENTATION LINKS
+================================================================================
+
+Main References:
+- Vertex AI Live API: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/live-api
+- Google AI Developers: https://ai.google.dev/gemini-api/docs/live-api/capabilities
+- Model Documentation: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/2-5-flash-live-api
+
+Try It Out:
+- Vertex AI Studio: https://console.cloud.google.com/vertex-ai/studio/multimodal-live
+- Google Cloud Console: https://console.cloud.google.com
+
+SDK & Libraries:
+- Gen AI SDK: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/sdk-overview
+
+================================================================================
+FULL REFERENCE DOCUMENT
+================================================================================
+
+For complete technical details, code examples, and comprehensive
+documentation, see:
+
+/mnt/c/Claude/aria assiatant/reference/GEMINI_LIVE_API_COMPLETE_REFERENCE.md
+
+This markdown file contains:
+- Complete technical specifications
+- All supported capabilities detailed
+- Code examples (Python and JavaScript)
+- Full use case descriptions
+- Integration guides
+- Configuration options
+- Best practices and notes
+
+================================================================================
+Document Generated: March 28, 2026
+Last Updated: March 26, 2026 (source)
+Source: Google Cloud Vertex AI & Google AI for Developers
+Format: Text Summary + Markdown Reference
+================================================================================

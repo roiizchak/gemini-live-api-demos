@@ -1,0 +1,249 @@
+================================================================================
+GEMINI LIVE API - SESSION MANAGEMENT QUICK REFERENCE
+================================================================================
+Source: https://ai.google.dev/gemini-api/docs/live-api/session-management
+Last Updated: 2026-03-26 UTC
+
+================================================================================
+KEY CONCEPTS
+================================================================================
+
+SESSION: A persistent connection where input and output are streamed
+         continuously over the same connection.
+
+UNIQUE FEATURES:
+- Low latency streaming
+- Continuous bidirectional communication
+- Real-time response processing
+
+CHALLENGES:
+- Session time limits (15 min audio-only, 2 min audio-video)
+- Connection resets (~10 min connection limit)
+- Early termination risks
+
+================================================================================
+SESSION LIFETIME LIMITS
+================================================================================
+
+WITHOUT COMPRESSION:
+- Audio-only sessions: 15 minutes maximum
+- Audio-video sessions: 2 minutes maximum
+- Connection lifetime: ~10 minutes
+
+SOLUTIONS:
+1. Context Window Compression - extends to unlimited duration
+2. Session Resumption - maintains state across connection resets
+3. GoAway Messages - advance notice before disconnection
+
+================================================================================
+CONTEXT WINDOW COMPRESSION
+================================================================================
+
+PURPOSE: Enable longer sessions by compressing history as it accumulates
+
+CONFIGURATION:
+  Field: contextWindowCompression (part of BidiGenerateContentSetup)
+  Type: ContextWindowCompressionConfig
+  
+SUB-FIELDS:
+  - sliding_window: Configures sliding-window mechanism
+  - trigger_tokens: Number of tokens that triggers compression
+
+PYTHON:
+  from google.genai import types
+  config = types.LiveConnectConfig(
+      response_modalities=["AUDIO"],
+      context_window_compression=types.ContextWindowCompressionConfig(
+          sliding_window=types.SlidingWindow(),
+      ),
+  )
+
+JAVASCRIPT:
+  const config = {
+    responseModalities: [Modality.AUDIO],
+    contextWindowCompression: { slidingWindow: {} }
+  };
+
+================================================================================
+SESSION RESUMPTION
+================================================================================
+
+PURPOSE: Prevent termination when server resets WebSocket connection
+
+HOW IT WORKS:
+1. Configure sessionResumption in setup
+2. Server sends SessionResumptionUpdate messages
+3. Extract resumption token/handle from messages
+4. Pass handle to next connection to resume session
+
+TOKEN VALIDITY: 2 hours after session termination
+
+CONFIGURATION:
+  Field: sessionResumption (part of BidiGenerateContentSetup)
+  Type: SessionResumptionConfig
+  Key field: handle (string) - resumption token
+
+PYTHON KEY CODE:
+  async with client.aio.live.connect(
+      model=model,
+      config=types.LiveConnectConfig(
+          response_modalities=["AUDIO"],
+          session_resumption=types.SessionResumptionConfig(
+              handle=previous_session_handle  # or None for new
+          ),
+      ),
+  ) as session:
+      async for message in session.receive():
+          if message.session_resumption_update:
+              update = message.session_resumption_update
+              if update.resumable and update.new_handle:
+                  # Store this handle for next reconnection
+                  return update.new_handle
+
+JAVASCRIPT KEY CODE:
+  const session = await ai.live.connect({
+    model: model,
+    config: {
+      responseModalities: [Modality.AUDIO],
+      sessionResumption: { handle: previousSessionHandle }
+    }
+  });
+  
+  const turns = await handleTurn();
+  for (const turn of turns) {
+    if (turn.sessionResumptionUpdate?.newHandle) {
+      // Store newHandle for next session
+    }
+  }
+
+================================================================================
+GOAWAY MESSAGES
+================================================================================
+
+PURPOSE: Advance notice that connection will soon terminate
+
+MESSAGE TYPE: GoAway
+KEY FIELD: timeLeft (Duration) - remaining time before termination
+TERMINATION STATUS: ABORTED
+
+PYTHON:
+  async for response in session.receive():
+      if response.go_away is not None:
+          print(response.go_away.time_left)
+
+JAVASCRIPT:
+  for (const turn of turns) {
+    if (turn.goAway) {
+      console.debug('Time left: %s', turn.goAway.timeLeft);
+    }
+  }
+
+================================================================================
+GENERATION COMPLETE MESSAGES
+================================================================================
+
+PURPOSE: Signal when model finished generating response
+
+MESSAGE TYPE: generationComplete (boolean field)
+TYPE: BidiGenerateContentServerContent
+VALUE: True when generation complete
+
+PYTHON:
+  async for response in session.receive():
+      if response.server_content.generation_complete is True:
+          # Generation complete
+
+JAVASCRIPT:
+  for (const turn of turns) {
+    if (turn.serverContent?.generationComplete) {
+      // Generation complete
+    }
+  }
+
+================================================================================
+CONFIGURATION OBJECTS
+================================================================================
+
+LiveConnectConfig:
+  - response_modalities: ["AUDIO"] or ["AUDIO", "VIDEO"]
+  - context_window_compression: ContextWindowCompressionConfig
+  - session_resumption: SessionResumptionConfig
+
+ContextWindowCompressionConfig:
+  - sliding_window: SlidingWindow()
+  - trigger_tokens: int64 (optional)
+
+SessionResumptionConfig:
+  - handle: string (resumption token)
+
+================================================================================
+SESSION LIMITS SUMMARY
+================================================================================
+
+Audio-only: 15 min            --> Use context compression
+Audio-video: 2 min            --> Use context compression
+Connection: ~10 min           --> Use session resumption
+Resume token: valid 2 hours    --> Store safely
+Advance notice: GoAway msg     --> Listen for notifications
+Completion signal: genComp     --> Check for turn_complete
+
+================================================================================
+BEST PRACTICES
+================================================================================
+
+1. LONG SESSIONS:
+   - Always enable context window compression
+   - Allows unlimited session duration
+
+2. CONNECTION RESETS:
+   - Always configure session resumption
+   - Store resumption handles securely
+   - Monitor GoAway messages
+
+3. GRACEFUL SHUTDOWN:
+   - Listen for GoAway messages
+   - Use timeLeft to prepare shutdown
+   - Store session state before disconnection
+
+4. TURN COMPLETION:
+   - Check generationComplete flag
+   - Verify server_content.turn_complete
+   - Ensure full response processing
+
+5. ERROR HANDLING:
+   - Handle connection errors gracefully
+   - Attempt session resumption with stored handles
+   - Implement retry logic with exponential backoff
+
+================================================================================
+API REFERENCES
+================================================================================
+
+Full API Documentation: https://ai.google.dev/api/live
+
+Key Types:
+- BidiGenerateContentSetup
+- ContextWindowCompressionConfig
+- SlidingWindow
+- SessionResumptionConfig
+- SessionResumptionUpdate
+- GoAway
+- BidiGenerateContentServerContent
+
+================================================================================
+RELATED RESOURCES
+================================================================================
+
+- Live API Guide: https://ai.google.dev/gemini-api/docs/live
+- Tool Use: https://ai.google.dev/gemini-api/docs/live-tools
+- Cookbook: https://colab.research.google.com/github/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.ipynb
+- Model: gemini-3.1-flash-live-preview
+
+================================================================================
+DOCUMENT INFO
+================================================================================
+
+Source URL: https://ai.google.dev/gemini-api/docs/live-api/session-management
+Extracted: 2026-03-28
+Last Updated (Source): 2026-03-26 UTC
+License: Creative Commons Attribution 4.0 + Apache 2.0 for samples

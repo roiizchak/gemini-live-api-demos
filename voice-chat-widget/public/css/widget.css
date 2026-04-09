@@ -1,0 +1,116 @@
+:root {
+  --vc-bg-panel: rgba(14, 14, 22, 0.88);
+  --vc-border: rgba(255, 255, 255, 0.08);
+  --vc-accent: #5eead4;
+  --vc-accent-glow: rgba(94, 234, 212, 0.25);
+  --vc-accent-dim: rgba(94, 234, 212, 0.1);
+  --vc-danger: #f87171;
+  --vc-text: #e2e8f0;
+  --vc-fab-size: 60px;
+}
+
+.voice-widget {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99999;
+}
+
+/* ─── Mic Button ─── */
+.mic-fab {
+  width: var(--vc-fab-size);
+  height: var(--vc-fab-size);
+  border-radius: 50%;
+  border: 1px solid var(--vc-border);
+  background: var(--vc-bg-panel);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  outline: none;
+}
+
+.mic-fab:hover {
+  border-color: var(--vc-accent);
+  box-shadow:
+    0 4px 32px rgba(0, 0, 0, 0.5),
+    0 0 0 4px var(--vc-accent-dim);
+  transform: scale(1.05);
+}
+
+.mic-fab svg {
+  width: 24px;
+  height: 24px;
+  fill: var(--vc-text);
+  transition: fill 0.2s;
+}
+
+.mic-fab:hover svg {
+  fill: var(--vc-accent);
+}
+
+/* Listening — pulsing teal ring */
+.mic-fab[data-state="listening"] {
+  border-color: var(--vc-accent);
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.4),
+    0 0 0 6px var(--vc-accent-dim);
+  animation: pulse 2s ease-in-out infinite;
+}
+.mic-fab[data-state="listening"] svg {
+  fill: var(--vc-accent);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 4px 24px rgba(0, 0, 0, 0.4),
+      0 0 0 4px var(--vc-accent-dim);
+  }
+  50% {
+    box-shadow:
+      0 4px 24px rgba(0, 0, 0, 0.4),
+      0 0 0 10px rgba(94, 234, 212, 0.05);
+  }
+}
+
+/* Speaking — purple glow */
+.mic-fab[data-state="speaking"] {
+  border-color: rgba(167, 139, 250, 0.4);
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.4),
+    0 0 20px rgba(167, 139, 250, 0.15);
+}
+.mic-fab[data-state="speaking"] svg {
+  fill: #a78bfa;
+}
+
+/* Connecting — spinner */
+.mic-fab[data-state="connecting"] svg {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error — red */
+.mic-fab[data-state="error"] {
+  border-color: var(--vc-danger);
+}
+.mic-fab[data-state="error"] svg {
+  fill: var(--vc-danger);
+}
+
+@media (max-width: 480px) {
+  .voice-widget {
+    bottom: 16px;
+    right: 16px;
+  }
+}

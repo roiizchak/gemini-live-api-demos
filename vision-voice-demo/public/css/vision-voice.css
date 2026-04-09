@@ -1,0 +1,377 @@
+/* ============================================
+   Vision + Voice — Gemini Live API Demo
+   Dark glassmorphic theme
+   ============================================ */
+
+:root {
+  --accent: #5eead4;
+  --accent-purple: #a78bfa;
+  --danger: #ef4444;
+}
+
+/* ---- Reset & Base ---- */
+
+[hidden] {
+  display: none !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0a0a14;
+  color: #fff;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    sans-serif;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ============================================
+   Setup Panel
+   ============================================ */
+
+.setup-panel {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100000;
+}
+
+.setup-card {
+  max-width: 520px;
+  width: 90%;
+  background: #12121e;
+  border-radius: 16px;
+  padding: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.setup-card h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.setup-subtitle {
+  color: #888;
+  font-size: 15px;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.setup-card label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #888;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.setup-card textarea {
+  width: 100%;
+  background: #1a1a2e;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 20px;
+}
+
+.setup-card textarea:focus {
+  border-color: var(--accent);
+}
+
+.setup-card select {
+  width: 100%;
+  background: #1a1a2e;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  margin-bottom: 20px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.setup-card select:focus {
+  border-color: var(--accent);
+}
+
+.start-btn {
+  width: 100%;
+  height: 48px;
+  background: var(--accent);
+  color: #0a0a14;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.start-btn:hover {
+  filter: brightness(1.15);
+}
+
+.start-btn:active {
+  filter: brightness(0.95);
+}
+
+/* ============================================
+   PiP Container
+   ============================================ */
+
+.pip-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 320px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(14, 14, 22, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 99999;
+}
+
+.pip-container.dragging {
+  cursor: grabbing;
+}
+
+.pip-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pip-container.dragging .pip-header {
+  cursor: grabbing;
+}
+
+.pip-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.session-timer {
+  font-size: 12px;
+  font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+  color: #888;
+}
+
+.preview-area {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000;
+  overflow: hidden;
+}
+
+.preview-main {
+  width: 100%;
+  height: 100%;
+  display: none;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+
+.preview-main.active {
+  display: block;
+}
+
+.preview-pip {
+  display: none;
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 30%;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  object-fit: cover;
+  z-index: 1;
+}
+
+.preview-pip.active {
+  display: block;
+}
+
+.pip-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+}
+
+/* ---- Control Buttons ---- */
+
+.control-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #888;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.control-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.control-btn.active {
+  background: rgba(94, 234, 212, 0.15);
+  color: var(--accent);
+}
+
+.control-btn.danger {
+  color: var(--danger);
+}
+
+.control-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+
+/* ============================================
+   Subtitle Overlay
+   ============================================ */
+
+.subtitle-overlay {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 600px;
+  width: 90%;
+  text-align: center;
+  z-index: 99998;
+  pointer-events: none;
+}
+
+.subtitle-text {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  transition: opacity 0.5s;
+}
+
+.subtitle-text:empty {
+  opacity: 0;
+}
+
+/* ============================================
+   State Badge
+   ============================================ */
+
+.state-badge {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(14, 14, 22, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #aaa;
+}
+
+.state-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* ---- State-specific dot colors ---- */
+
+.state-badge[data-state="connecting"] .state-dot {
+  background: #fbbf24;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.state-badge[data-state="listening"] .state-dot {
+  background: var(--accent);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.state-badge[data-state="speaking"] .state-dot {
+  background: var(--accent-purple);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.state-badge[data-state="error"] .state-dot {
+  background: var(--danger);
+  animation: none;
+}
+
+/* ============================================
+   Animations
+   ============================================ */
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
